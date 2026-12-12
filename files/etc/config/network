@@ -1,8 +1,7 @@
 config interface 'loopback'
 	option device 'lo'
 	option proto 'static'
-	option ipaddr '127.0.0.1'
-	option netmask '255.0.0.0'
+	option ipaddr '127.0.0.1/8'
 
 config globals 'globals'
 	option ula_prefix 'fd00::/48'
@@ -10,7 +9,6 @@ config globals 'globals'
 config device
 	option name 'br-lan'
 	option type 'bridge'
-	list ports 'lan1'
 	list ports 'lan2'
 	list ports 'lan3'
 	list ports 'lan4'
@@ -18,8 +16,7 @@ config device
 config interface 'lan'
 	option device 'br-lan'
 	option proto 'static'
-	option ipaddr '192.168.1.1'
-	option netmask '255.255.255.0'
+	option ipaddr '192.168.1.1/24'
 	option ip6assign '60'
 
 # Primary USB Tethering Interface (Android RNDIS / iOS ipheth / CDC-Ether)
@@ -60,3 +57,26 @@ config interface 'pon6'
 	option reqaddress 'try'
 	option reqprefix 'auto'
 	option metric '5'
+	
+config interface 'wan6'
+25         option proto 'dhcpv6'
+26         option device 'br-wan.1'
+27         option reqprefix 'no'
+28         option norelease '1'
+29         option sendclientid 'hardware'
+
+config device
+40         option name 'br-wan'
+41         option type 'bridge'
+42         list ports 'lan1'
+43
+44 config bridge-vlan
+45         option device 'br-wan'
+46         option vlan '1'
+47         list ports 'lan1:u*'
+48
+49 config device
+50         option type '8021q'
+51         option ifname 'lan1'
+52         option vid '1'
+53         option name 'lan1.1'
